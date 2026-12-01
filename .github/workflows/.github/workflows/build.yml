@@ -1,0 +1,33 @@
+
+name: Build SkyEditGUI EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download source code
+        uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build SkyEditGUI
+        shell: pwsh
+        run: |
+          msbuild SkyReader-GUI.sln /t:Build /p:Configuration=Release /m
+
+      - name: Upload EXE files
+        uses: actions/upload-artifact@v4
+        with:
+          name: SkyEditGUI-Windows
+          path: |
+            **/bin/Release/*.exe
+            **/bin/Release/*.dll
+          if-no-files-found: error
